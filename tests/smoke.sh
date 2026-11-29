@@ -24,6 +24,17 @@ grep -q 'href="/civic/news/2027/march-council-meeting/"' "$work_dir/preview/inde
 grep -q 'href="notice.pdf"' "$work_dir/preview/news/2027/march-council-meeting/index.html"
 test -f "$work_dir/preview/news/2027/march-council-meeting/notice.pdf"
 grep -q 'href="/civic/css/civic.css"' "$work_dir/preview/index.html"
+grep -q '<link rel="preload" as="image" fetchpriority="high" href="/civic/img/hero.webp">' "$work_dir/preview/index.html"
+grep -q "url('/civic/img/hero.webp')" "$work_dir/preview/index.html"
+if grep -q 'rel="preload" as="image"' "$work_dir/preview/news/index.html"; then
+	printf 'Hero image must not be preloaded on non-home pages.\n' >&2
+	exit 1
+fi
+grep -q 'href="https://fonts.bunny.net/css?' "$work_dir/preview/index.html"
+if grep -q 'fonts.googleapis.com' "$work_dir/preview/css/civic.css" "$work_dir/preview/index.html"; then
+	printf 'Unexpected Google Fonts dependency.\n' >&2
+	exit 1
+fi
 grep -q 'href="/civic/news/page/2/"' "$work_dir/preview/news/index.html"
 test -f "$work_dir/preview/news/page/2/index.html"
 

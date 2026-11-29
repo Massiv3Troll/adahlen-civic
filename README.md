@@ -79,6 +79,8 @@ Add more `[[params.services]]`, `[[params.social]]`, and `[[menu.main]]` entries
 
 Place the hero image and favicon under the site's `static/` directory. Omit `hero_image` for a solid background. Use six-digit hex colors for `accent_light` and `accent_dark`; invalid values are ignored. Check contrast against both light and dark backgrounds before publishing, especially for links and small text. Visitors can choose light, dark, or their system setting; without JavaScript, the system preference is used automatically.
 
+The homepage preloads its configured hero image with high priority; other pages do not preload it. Use a properly compressed image with a file extension matching its format. The theme loads DM Sans and Libre Baskerville from Bunny Fonts; browsers contact Bunny's servers for the font stylesheet and font files. Fallback fonts are used when the service is unavailable.
+
 ## News and PDFs
 
 From the Hugo site's root directory, create a draft page bundle using a unique, lowercase, hyphenated folder name:

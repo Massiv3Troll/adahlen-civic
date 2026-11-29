@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="{{ "js/appearance.js" | relURL }}?v=1"></script>
+  {{ if .IsHome }}{{ with site.Params.hero_image }}<link rel="preload" as="image" fetchpriority="high" href="{{ . | relURL }}">{{ end }}{{ end }}
   <title>{{ if not .IsHome }}{{ .Title }} | {{ end }}{{ site.Title }}</title>
   {{ with .Description | default site.Params.description }}<meta name="description" content="{{ . }}">{{ end }}
+  <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+  <link rel="stylesheet" href="https://fonts.bunny.net/css?family=dm-sans:400,500,600,700%7Clibre-baskerville:400,700&amp;display=swap">
   <link rel="stylesheet" href="{{ "css/civic.css" | relURL }}">
   {{ with site.Params.colors }}
   <style>:root {

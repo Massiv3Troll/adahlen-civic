@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap');
-
 :root { color-scheme: light dark; --ink: #25262a; --accent: var(--accent-light, #963c46); --muted: #5c5e65; --paper: #f5f5f3; --surface: #fff; --hover: #f4e9e9; --line: #d4d4d2; --gold: #956118; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --ink: #f3f1ef; --accent: var(--accent-dark, #f3b1b5); --muted: #c4c0be; --paper: #252528; --surface: #19191c; --hover: #393033; --line: #575354; --gold: #e6c58e; }
