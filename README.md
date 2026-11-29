@@ -4,7 +4,7 @@ A responsive Hugo theme for municipalities and communities. Civic includes a con
 
 ## Requirements
 
-- Hugo 0.120 or later
+- Hugo 0.170.1 or later
 - Git, when installing as a submodule
 
 ## Installation
@@ -13,7 +13,7 @@ In your Hugo site, add the theme as a submodule and set the theme in `hugo.toml`
 
 ```sh
 git submodule add https://github.com/Massiv3Troll/adahlen-civic.git themes/civic
-git -C themes/civic checkout v1.0.2
+git -C themes/civic checkout v2.0.0
 git add .gitmodules themes/civic
 ```
 
@@ -21,7 +21,7 @@ git add .gitmodules themes/civic
 theme = "civic"
 ```
 
-Commit the site's submodule pointer to pin the release. When cloning a site that uses the submodule, run `git clone --recurse-submodules <site-repository>` or `git submodule update --init --recursive`. Run `hugo server --buildDrafts` to preview and `hugo` to build. To upgrade later, fetch the theme tags, check out the desired tag inside `themes/civic`, test the site, and commit the updated submodule pointer in the site repository.
+Commit the site's submodule pointer to pin the release. Releases published before v2.0.0 may have different Hugo requirements. When cloning a site that uses the submodule, run `git clone --recurse-submodules <site-repository>` or `git submodule update --init --recursive`. Run `hugo server --buildDrafts` to preview and `hugo` to build. To upgrade later, fetch the theme tags, check out the desired tag inside `themes/civic`, test the site, and commit the updated submodule pointer in the site repository.
 
 ## Configuration
 
@@ -29,7 +29,7 @@ Replace the example values with verified local information; omit optional sectio
 
 ```toml
 baseURL = "https://example.org/"
-languageCode = "en-us"
+locale = "en-us"
 title = "Example City"
 theme = "civic"
 
@@ -130,7 +130,7 @@ For U.S. state and local governments, review the [DOJ's Title II web rule](https
 
 Issues and pull requests are welcome. Describe the problem or feature, make a focused change on a branch, and include screenshots for visual changes. Before submitting, build a site with `hugo`, check desktop and mobile layouts in light and dark modes, and verify keyboard navigation and readable contrast. Do not include private data, unlicensed images, or real payment links in examples.
 
-Run the smoke test from the theme repository with `sh tests/smoke.sh`. It checks draft generation, bundled attachments, production draft exclusion, and subdirectory URLs. Set `HUGO_BIN` to a Hugo executable to test another version. Automated checks do not replace manual accessibility testing.
+Run the smoke test from the theme repository with `sh tests/smoke.sh`. It checks draft generation, bundled attachments, production draft exclusion, pagination, and subdirectory URLs, and fails on Hugo build warnings. Set `HUGO_BIN` to a Hugo executable to test another version. Automated checks do not replace manual accessibility testing.
 
 ## License
 

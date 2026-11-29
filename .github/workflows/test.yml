@@ -4,15 +4,16 @@ on:
   push:
   pull_request:
 
+
 jobs:
   smoke:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        hugo: ["0.120.0", "latest"]
+        hugo: [ "0.170.1", "latest" ]
     steps:
-      - uses: actions/checkout@v4
-      - uses: peaceiris/actions-hugo@v3
-        with:
-          hugo-version: ${{ matrix.hugo }}
-      - run: sh tests/smoke.sh
+    - uses: actions/checkout@v4
+    - uses: peaceiris/actions-hugo@v3
+      with:
+        hugo-version: ${{ matrix.hugo }}
+    - run: sh tests/smoke.sh

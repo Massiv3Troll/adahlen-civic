@@ -1,5 +1,9 @@
 baseURL = "https://example.org/civic/"
 title = "Example City"
+locale = "en-us"
+
+[pagination]
+pagerSize = 1
 
 [params]
 hero_title = "Example City"
