@@ -4,11 +4,12 @@ set -eu
 theme_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 theme_parent=$(dirname "$theme_dir")
 theme_name=$(basename "$theme_dir")
-fixture="$theme_dir/tests/fixture"
 hugo_bin=${HUGO_BIN:-hugo}
 work_dir=$(mktemp -d)
 trap 'rm -rf "$work_dir"' EXIT HUP INT TERM
-mkdir -p "$work_dir/content"
+fixture="$work_dir/site"
+mkdir -p "$work_dir/content" "$fixture"
+cp "$theme_dir/tests/fixture/hugo.toml" "$fixture/hugo.toml"
 
 "$hugo_bin" new content news/2027/march-council-meeting/index.md --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content"
 post="$work_dir/content/news/2027/march-council-meeting/index.md"
