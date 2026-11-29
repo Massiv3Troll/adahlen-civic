@@ -1,0 +1,15 @@
+{{ define "main" }}
+<div class="page-heading"><div class="container"><p class="eyebrow">{{ site.Title }}</p><h1>{{ .Title }}</h1>{{ with .Description }}<p>{{ . }}</p>{{ end }}</div></div>
+<div class="container listing">
+  <div class="prose">{{ .Content }}</div>
+  <h2>Meeting records</h2>
+  <div class="news-list">
+    {{ range sort .RegularPagesRecursive "Params.meeting_start" "desc" }}
+    <article class="news-item">
+      {{ with .Params.meeting_start }}{{ $start := time.AsTime . }}<time datetime="{{ $start.Format "2006-01-02T15:04:05Z07:00" }}">{{ $start.Format "January 2, 2006 at 3:04 PM MST" }}</time>{{ end }}
+      <div><h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>{{ with .Params.meeting_status }}<span>{{ . }}</span>{{ end }}</div><span class="news-arrow" aria-hidden="true">&rarr;</span>
+    </article>
+    {{ else }}<p>No meetings have been posted yet.</p>{{ end }}
+  </div>
+</div>
+{{ end }}

@@ -1,6 +1,6 @@
 # adahlen-civic
 
-A responsive Hugo theme for municipalities and communities. Civic includes a configurable homepage, news and notice pages, a photo gallery, and system-aware light and dark modes. Navigation and content work without JavaScript; the optional appearance selector uses a small script and browser storage.
+A responsive Hugo theme for municipalities and communities. Civic includes a configurable homepage, news and notice pages, optional meeting schedules and records, a photo gallery, and system-aware light and dark modes. Navigation and content work without JavaScript; the optional appearance selector uses a small script and browser storage.
 
 ## Requirements
 
@@ -13,7 +13,7 @@ In your Hugo site, add the theme as a submodule and set the theme in `hugo.toml`
 
 ```sh
 git submodule add https://github.com/Massiv3Troll/adahlen-civic.git themes/civic
-git -C themes/civic checkout v2.0.0
+git -C themes/civic checkout v2.1.0
 git add .gitmodules themes/civic
 ```
 
@@ -111,6 +111,56 @@ Check the post, its links, the News page, and the homepage. Stop the server with
 
 Use `hugo list drafts` to find drafts and `hugo list all` to inspect publication dates. Edit published posts in place and preserve their URLs; if removing a post, account for existing links, recordkeeping, and obsolete generated files on the host. For a clean release, build into a new empty destination because Hugo does not remove obsolete files from an existing output directory.
 
+## Meetings (optional)
+
+Sites without meeting content are unchanged. To enable meetings, create `content/meetings/_index.md` with a title and the regular meeting schedule in its Markdown body. Include the governing body, normal dates and times, location, and how to obtain notices or accommodations. Add a `[[menu.main]]` entry with `name = "Meetings"` and `url = "/meetings/"` to make the section discoverable. Update the schedule as it changes; list exceptions on the affected meeting page and provide required notices separately.
+
+Create a separate page bundle for each meeting, using a stable, unique folder name:
+
+```sh
+hugo new content meetings/2027-01-12-council/index.md
+```
+
+Edit the generated file, for example:
+
+```toml
++++
+title = "January council meeting"
+date = 2026-12-01T09:00:00-06:00
+draft = false
+meeting_start = 2027-01-12T18:00:00-06:00
+location = "City Hall, 123 Main Street"
+meeting_type = "Regular"
+purpose = ""
++++
+```
+
+Set `meeting_start` to the actual local date and time with its correct UTC offset, including daylight saving time when applicable. It controls the displayed meeting time and the newest-first list, independently of the publication `date`. Do not put the meeting date in `date`: future publication dates are excluded from normal Hugo builds. The archetype leaves the meeting time and location blank so you must supply verified values. Use the body for participation information, accessibility, and other details. For a special meeting, set `meeting_type = "Special"` and provide its specific `purpose`; use `meeting_status = "Cancelled"` or another clear status when appropriate. Keep the original URL and explain changes in the body.
+
+Create `agenda.md` in the same meeting bundle when the agenda is ready to publish, then add `minutes.md` after the meeting. Their Markdown contents appear under Agenda and Minutes on the meeting page; until each file exists, the page says it is not yet posted. Label minutes as draft or approved and give the approval date in the text, as appropriate. These files are published as soon as the meeting is published and the site is rebuilt: do not put unpublished or confidential material in a published bundle. Include the text in accessible HTML and, if needed, put PDFs in the bundle and link to them from the Markdown, for example `[Agenda packet (PDF)](packet.pdf)`. Use a trailing slash in meeting URLs so relative attachment links resolve correctly.
+
+Preview with `hugo server --buildDrafts`, review the schedule, time zone, meeting details, documents, and links, then build and deploy. Hugo does not automatically publish a future meeting, agenda, or minutes at a specified time: each change needs a build and deployment. Keep published records and prior versions in accordance with the municipality's records policy; a static website or Git history alone is not a records-management system.
+
+### Minnesota notice and records
+
+This feature helps make records available online; it does **not** ensure legal compliance or replace required notices and public access. Consult the municipality's attorney or clerk about current law and local rules, including special cases, additional notice requirements, data privacy, retention, and accessibility.
+
+- [Minn. Stat. 13D.04](https://www.revisor.mn.gov/statutes/cite/13D.04): keep the regular meeting schedule on file at the primary office. A regular meeting held at a different time or place requires special-meeting notice. Special meetings generally require written notice of date, time, place, and purpose posted at the specified physical location and delivered to requesters at least three days before the meeting, subject to statutory alternatives and exceptions. Emergency and continued meetings have different rules.
+- [Minn. Stat. 13D.01](https://www.revisor.mn.gov/statutes/cite/13D.01): record votes in a journal or minutes, including individual votes on appropriations as specified, provide public access during normal business hours, and make applicable members' materials available for inspection at the meeting. Review the statute's exceptions and requirements.
+- [Minn. Stat. 412.191](https://www.revisor.mn.gov/statutes/cite/412.191): statutory cities should review council meeting and proceedings publication requirements, alternatives, deadlines, and population exception. [Minn. Stat. 15.17](https://www.revisor.mn.gov/statutes/cite/15.17) addresses official records and preservation.
+
+The theme does not validate notice deadlines, deliver notices, track approvals, schedule deployments, or determine what must be published. Posting an agenda online is not a substitute for the applicable statutory notice.
+
+## Example site
+
+The [example site](https://massiv3troll.github.io/adahlen-civic/) uses fictional content and demonstrates the optional meetings section. From the theme repository's parent directory, preview it with:
+
+```sh
+hugo server --source adahlen-civic/exampleSite --themesDir . --theme adahlen-civic
+```
+
+The repository's Pages workflow builds `exampleSite` on pushes to `main`. In GitHub repository settings, set Pages deployment source to **GitHub Actions**. The first deployment requires the workflow changes to be pushed to `main` and Pages to be enabled; forks need to update `baseURL` in `exampleSite/hugo.toml` to their own Pages URL.
+
 ## Photo galleries
 
 Add images to `static/img/` and add a `gallery` array to any page's TOML front matter. Each image needs a meaningful `alt`; captions are optional. Add more entries as images become available.
@@ -134,7 +184,7 @@ See the [Accessibility statement](ACCESSIBILITY.md) for supported environments, 
 
 Issues and pull requests are welcome. Describe the problem or feature, make a focused change on a branch, and include screenshots for visual changes. Before submitting, build a site with `hugo`, check desktop and mobile layouts in light and dark modes, and verify keyboard navigation and readable contrast. Do not include private data, unlicensed images, or real payment links in examples.
 
-Run the smoke test from the theme repository with `sh tests/smoke.sh`. It checks draft generation, bundled attachments, production draft exclusion, pagination, and subdirectory URLs, and fails on Hugo build warnings. Set `HUGO_BIN` to a Hugo executable to test another version. Automated checks do not replace manual accessibility testing.
+Run the smoke test from the theme repository with `sh tests/smoke.sh`. It checks draft generation, bundled attachments, production draft exclusion, meetings and documents, pagination, the example site, and subdirectory URLs, and fails on Hugo build warnings. Set `HUGO_BIN` to a Hugo executable to test another version. Automated checks do not replace manual accessibility testing.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete workflow, the [Code of Conduct](CODE_OF_CONDUCT.md) for community expectations, and the [Security Policy](SECURITY.md) for reporting vulnerabilities.
 

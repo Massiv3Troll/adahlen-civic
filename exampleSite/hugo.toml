@@ -1,0 +1,30 @@
+baseURL = "https://massiv3troll.github.io/adahlen-civic/"
+title = "Example City"
+locale = "en-us"
+
+[params]
+description = "A fictional example of the Civic theme."
+hero_eyebrow = "A fictional Minnesota community"
+hero_title = "Example City"
+hero_description = "City services, public meetings, and community updates."
+address_lines = ["123 Main Street", "Example, MN 56000"]
+
+[[params.services]]
+title = "Meetings"
+description = "Schedules, agendas, and minutes"
+url = "/meetings/"
+
+[[params.services]]
+title = "News and notices"
+description = "The latest community updates"
+url = "/news/"
+
+[[menu.main]]
+name = "Meetings"
+url = "/meetings/"
+weight = 1
+
+[[menu.main]]
+name = "News"
+url = "/news/"
+weight = 2

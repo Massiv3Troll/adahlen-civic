@@ -1,0 +1,12 @@
+{{ define "main" }}
+<div class="page-heading"><div class="container"><p class="eyebrow">Meetings</p><h1>{{ .Title }}</h1>{{ with .Params.meeting_start }}{{ $start := time.AsTime . }}<time datetime="{{ $start.Format "2006-01-02T15:04:05Z07:00" }}">{{ $start.Format "January 2, 2006 at 3:04 PM MST" }}</time>{{ end }}</div></div>
+<div class="container page-layout"><article class="prose">
+  {{ with .Params.location }}<p><strong>Location:</strong> {{ . }}</p>{{ end }}
+  {{ with .Params.meeting_type }}<p><strong>Meeting type:</strong> {{ . }}</p>{{ end }}
+  {{ with .Params.meeting_status }}<p><strong>Status:</strong> {{ . }}</p>{{ end }}
+  {{ with .Params.purpose }}<p><strong>Purpose:</strong> {{ . }}</p>{{ end }}
+  {{ .Content }}
+  <section aria-labelledby="agenda-title"><h2 id="agenda-title">Agenda</h2>{{ with .Resources.GetMatch "agenda.md" }}{{ .Content }}{{ else }}<p>Agenda not yet posted.</p>{{ end }}</section>
+  <section aria-labelledby="minutes-title"><h2 id="minutes-title">Minutes</h2>{{ with .Resources.GetMatch "minutes.md" }}{{ .Content }}{{ else }}<p>Minutes not yet posted.</p>{{ end }}</section>
+</article><aside class="page-aside"><a class="text-link" href="{{ "meetings/" | relURL }}">&larr; All meetings</a></aside></div>
+{{ end }}
