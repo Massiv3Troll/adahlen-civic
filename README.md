@@ -13,7 +13,7 @@ In your Hugo site, add the theme as a submodule and set the theme in `hugo.toml`
 
 ```sh
 git submodule add https://github.com/Massiv3Troll/adahlen-civic.git themes/civic
-git -C themes/civic checkout v1.0.0
+git -C themes/civic checkout v1.0.1
 git add .gitmodules themes/civic
 ```
 

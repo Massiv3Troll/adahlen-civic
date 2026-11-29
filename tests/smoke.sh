@@ -17,12 +17,12 @@ grep -q 'draft = true' "$post"
 printf '\n[Meeting notice (PDF)](notice.pdf)\n' >> "$post"
 printf 'test attachment\n' > "$work_dir/content/news/2027/march-council-meeting/notice.pdf"
 
-"$hugo_bin" --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content" --buildDrafts --destination "$work_dir/preview"
+"$hugo_bin" --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content" --buildDrafts --destination "$work_dir/preview"
 grep -q 'href="/civic/news/2027/march-council-meeting/"' "$work_dir/preview/index.html"
 grep -q 'href="notice.pdf"' "$work_dir/preview/news/2027/march-council-meeting/index.html"
 test -f "$work_dir/preview/news/2027/march-council-meeting/notice.pdf"
 grep -q 'href="/civic/css/civic.css"' "$work_dir/preview/index.html"
 
-"$hugo_bin" --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content" --destination "$work_dir/production"
+"$hugo_bin" --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content" --destination "$work_dir/production"
 test ! -e "$work_dir/production/news/2027/march-council-meeting/index.html"
 printf 'Civic smoke test passed.\n'
