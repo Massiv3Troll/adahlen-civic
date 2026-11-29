@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="{{ site.Language.Lang }}">
+{{ $palette := site.Params.palette | default "classic" }}{{ if not (in (slice "classic" "federal" "minimal") $palette) }}{{ $palette = "classic" }}{{ end }}
+<html lang="{{ site.Language.Lang }}" data-palette="{{ $palette }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +10,7 @@
   {{ with .Description | default site.Params.description }}<meta name="description" content="{{ . }}">{{ end }}
   <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
   <link rel="stylesheet" href="https://fonts.bunny.net/css?family=dm-sans:400,500,600,700%7Clibre-baskerville:400,700&amp;display=swap">
-  <link rel="stylesheet" href="{{ "css/civic.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/civic.css" | relURL }}?v=2">
   {{ with site.Params.colors }}
   <style>:root {
     {{ with .accent_light }}{{ if findRE `^#[0-9a-fA-F]{6}$` . }}--accent-light: {{ . | safeCSS }};{{ end }}{{ end }}

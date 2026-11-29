@@ -13,7 +13,7 @@ In your Hugo site, add the theme as a submodule and set the theme in `hugo.toml`
 
 ```sh
 git submodule add https://github.com/Massiv3Troll/adahlen-civic.git themes/civic
-git -C themes/civic checkout v3.0.0
+git -C themes/civic checkout v3.1.0
 git add .gitmodules themes/civic
 ```
 
@@ -35,6 +35,7 @@ theme = "civic"
 timeZone = "America/Chicago"
 
 [params]
+  palette = "federal"
   description = "The official website of Example City."
   hero_eyebrow = "Example County, Minnesota"
   hero_title = "Example City"
@@ -44,10 +45,6 @@ timeZone = "America/Chicago"
   email = "city@example.org"
   favicon = "img/favicon.ico"
   news_eyebrow = "Community updates"
-
-[params.colors]
-  accent_light = "#963c46"
-  accent_dark = "#f3b1b5"
 
 [params.hero_link]
   label = "Contact the city"
@@ -80,7 +77,27 @@ Add more `[[params.services]]`, `[[params.social]]`, and `[[menu.main]]` entries
 
 Set Hugo's site-wide `timeZone` to an [IANA time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones), such as `America/Chicago` for Minnesota. Hugo uses it to interpret offset-free dates, including publication dates, and the theme uses it to display news and meeting dates and the footer year. Without this setting Hugo defaults to UTC. The build host must have time zone data installed. Check the effect on existing dates when changing the time zone, especially around midnight; the theme does not convert arbitrary dates written in page text or change times to a visitor's time zone.
 
-Place the hero image and favicon under the site's `static/` directory. Omit `hero_image` for a solid background. Use six-digit hex colors for `accent_light` and `accent_dark`; invalid values are ignored. Check contrast against both light and dark backgrounds before publishing, especially for links and small text. Visitors can choose light, dark, or their system setting; without JavaScript, the system preference is used automatically.
+Place the hero image and favicon under the site's `static/` directory. Omit `hero_image` for a solid background.
+
+## Color palettes
+
+Choose a site-wide palette with `[params] palette` in `hugo.toml`:
+
+- `classic` is the original Civic palette and remains the default when the setting is omitted or unrecognized.
+- `federal` uses a blue and neutral palette inspired by the [U.S. Web Design System](https://designsystem.digital.gov/design-tokens/color/overview/). The example site uses this option.
+- `minimal` uses a charcoal, blue, and yellow-focus palette inspired by GOV.UK's high-contrast approach. Blue is used for actions; colors are not used alone to communicate status.
+
+Each palette supports light, dark, and system appearance. Visitors can choose an appearance with the existing selector; without JavaScript, the system preference is used automatically. These are Civic palettes inspired by public design guidance, not the complete USWDS or GOV.UK design systems, and selecting one does not by itself establish accessibility or legal compliance.
+
+Existing custom accent settings still override the selected palette. They are optional:
+
+```toml
+[params.colors]
+  accent_light = "#963c46"
+  accent_dark = "#f3b1b5"
+```
+
+Use six-digit hex colors; invalid values are ignored. Test custom colors and content against all adjacent backgrounds in both modes. Normal text needs at least 4.5:1 contrast, while large text and relevant UI boundaries need at least 3:1. The built-in palette checks do not cover custom overrides, photographs, PDFs, or third-party content. Use text or icons as well as color for statuses and alerts, and test keyboard focus, zoom, and screen readers.
 
 The homepage preloads its configured hero image with high priority; other pages do not preload it. Use a properly compressed image with a file extension matching its format. The theme loads DM Sans and Libre Baskerville from Bunny Fonts; browsers contact Bunny's servers for the font stylesheet and font files. Fallback fonts are used when the service is unavailable.
 
@@ -94,7 +111,11 @@ hugo new content news/2027/march-council-meeting/index.md
 
 The theme's `archetypes/news.md` derives the title from the bundle folder and sets `draft = true`. It also supports standalone files such as `news/2027/water-update.md`. A site's own `archetypes/news.md` takes precedence over the theme's archetype.
 
-Edit `content/news/2027/march-council-meeting/index.md`. Change the title and publication date as needed, and write the update below the front matter. The date is displayed and used for sorting; put any event date, time, and location in the body. For notices, change `categories = ["news"]` to `categories = ["notice"]` if appropriate. With Hugo's default date configuration, future-dated posts are omitted from normal builds.
+Edit `content/news/2027/march-council-meeting/index.md`. Change the title and publication date as needed, and write the update below the front matter. The date is displayed and used for sorting; put any event date, time, and location in the body. With Hugo's default date configuration, future-dated posts are omitted from normal builds.
+
+Categories and tags are optional. To organize posts, add arrays to the front matter, for example `categories = ["notice"]` and `tags = ["meeting", "council"]`. News pages and list entries link to their assigned terms; the news index offers topic browsing beside the posts on desktop and in a collapsed control on smaller screens. List entries show a short summary, using the optional front matter `description` when provided or Hugo's generated summary otherwise. Hugo provides the corresponding `/categories/` and `/tags/` indexes and term archives, including under a subdirectory base URL. Leave the arrays out or empty when they are not needed; no topic navigation is shown when a site has none. Use consistent terms and preserve existing names to avoid changing archive URLs.
+
+Civic does not automatically display the legacy `banner` front matter used by some themes. Existing fields can remain in place. To include a relevant image in a post, put it in the page bundle and use Markdown such as `![City staff working on a water main](water-main.jpg)`. Provide accurate alternative text for informative images, use an empty alternative for decorative images, and keep essential notice information in the text. Check image usage rights before publishing.
 
 Keep a post-specific PDF in the same folder as `index.md` and link to it in Markdown:
 

@@ -1,9 +1,26 @@
 {{ define "main" }}
 <div class="page-heading"><div class="container"><p class="eyebrow">{{ site.Title }}</p><h1>{{ .Title }}</h1>{{ with .Description }}<p>{{ . }}</p>{{ end }}</div></div>
 <div class="container listing"><div class="prose">{{ .Content }}</div>
+  {{ $categories := slice }}{{ $tags := slice }}{{ $categoriesPage := site.GetPage "/categories" }}{{ $tagsPage := site.GetPage "/tags" }}
+  {{ if and (eq .Section "news") (eq .Kind "section") }}
+  {{ with $categoriesPage }}{{ range .Pages.ByTitle }}{{ if where .Pages "Section" "news" }}{{ $categories = $categories | append . }}{{ end }}{{ end }}{{ end }}
+  {{ with $tagsPage }}{{ range .Pages.ByTitle }}{{ if where .Pages "Section" "news" }}{{ $tags = $tags | append . }}{{ end }}{{ end }}{{ end }}
+  {{ end }}
+  {{ if eq .Kind "term" }}{{ with .Parent }}<p><a class="text-link" href="{{ .RelPermalink }}">&larr; All {{ .LinkTitle }}</a></p>{{ end }}{{ end }}
   {{ $pages := .Pages }}{{ if eq .Section "news" }}{{ $pages = .RegularPagesRecursive }}{{ end }}
   {{ $paginator := .Paginate $pages }}
-  <div class="news-list">{{ range $paginator.Pages }}{{ partial "civic-news-item.html" . }}{{ else }}<p>No updates have been posted yet.</p>{{ end }}</div>
-  {{ if gt $paginator.TotalPages 1 }}<nav class="pagination" aria-label="Pagination">{{ with $paginator.Prev }}<a href="{{ .URL }}">&larr; Newer</a>{{ end }}<span>Page {{ $paginator.PageNumber }} of {{ $paginator.TotalPages }}</span>{{ with $paginator.Next }}<a href="{{ .URL }}">Older &rarr;</a>{{ end }}</nav>{{ end }}
+  <div class="news-layout{{ if or $categories $tags }} news-layout-with-topics{{ end }}">
+    {{ if or $categories $tags }}
+    {{ $topics := dict "categories" $categories "tags" $tags "categoriesPage" $categoriesPage "tagsPage" $tagsPage }}
+    <aside class="news-topic-sidebar">
+      <nav class="taxonomy-browse taxonomy-browse-desktop" aria-label="Browse news topics">{{ partial "civic-news-topic-links.html" $topics }}</nav>
+      <details class="taxonomy-browse-mobile"><summary>Browse news by topic</summary><nav class="taxonomy-browse" aria-label="Browse news topics">{{ partial "civic-news-topic-links.html" $topics }}</nav></details>
+    </aside>
+    {{ end }}
+    <div class="news-results">
+      <div class="news-list">{{ range $paginator.Pages }}{{ partial "civic-news-item.html" (dict "page" . "details" true) }}{{ else }}<p>No updates have been posted yet.</p>{{ end }}</div>
+      {{ if gt $paginator.TotalPages 1 }}<nav class="pagination" aria-label="Pagination">{{ with $paginator.Prev }}<a href="{{ .URL }}">&larr; Newer</a>{{ end }}<span>Page {{ $paginator.PageNumber }} of {{ $paginator.TotalPages }}</span>{{ with $paginator.Next }}<a href="{{ .URL }}">Older &rarr;</a>{{ end }}</nav>{{ end }}
+    </div>
+  </div>
 </div>
 {{ end }}

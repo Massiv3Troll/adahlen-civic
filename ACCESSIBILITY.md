@@ -8,7 +8,7 @@ Civic aims to provide a usable experience for people with different disabilities
 
 Civic targets current desktop and mobile browsers. Its templates use HTML landmarks, headings, a skip link, and native navigation controls. Layouts are responsive, colors follow the system light or dark preference, and essential content and navigation work without JavaScript. The optional appearance selector requires JavaScript.
 
-The project has checked representative desktop and mobile layouts and basic default color contrast. Comprehensive testing across browsers, screen readers, input devices, and operating systems has not yet been completed; compatibility with every combination is not guaranteed. The automated Hugo smoke test checks builds and content behavior, not accessibility conformance.
+The project has checked representative desktop and mobile layouts and selected text, link, and control color pairs in the built-in palettes. Comprehensive testing across browsers, screen readers, input devices, and operating systems has not yet been completed; compatibility with every combination is not guaranteed. The automated Hugo smoke test checks builds and content behavior, not accessibility conformance.
 
 ## Known limitations and site-owner responsibilities
 

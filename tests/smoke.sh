@@ -16,6 +16,10 @@ cp "$theme_dir/tests/fixture/hugo.toml" "$fixture/hugo.toml"
 post="$work_dir/content/news/2027/march-council-meeting/index.md"
 grep -q 'title = "March Council Meeting"' "$post"
 grep -q 'draft = true' "$post"
+if grep -q '^categories\|^tags' "$post"; then
+	printf 'New news posts must not require categories or tags.\n' >&2
+	exit 1
+fi
 printf '\n[Meeting notice (PDF)](notice.pdf)\n' >> "$post"
 printf 'test attachment\n' > "$work_dir/content/news/2027/march-council-meeting/notice.pdf"
 
@@ -23,9 +27,14 @@ printf 'test attachment\n' > "$work_dir/content/news/2027/march-council-meeting/
 grep -q 'href="/civic/news/2027/march-council-meeting/"' "$work_dir/preview/index.html"
 grep -q 'href="notice.pdf"' "$work_dir/preview/news/2027/march-council-meeting/index.html"
 test -f "$work_dir/preview/news/2027/march-council-meeting/notice.pdf"
-grep -q 'href="/civic/css/civic.css"' "$work_dir/preview/index.html"
+grep -q 'href="/civic/css/civic.css?v=2"' "$work_dir/preview/index.html"
+grep -q 'data-palette="classic"' "$work_dir/preview/index.html"
 grep -q '<link rel="preload" as="image" fetchpriority="high" href="/civic/img/hero.webp">' "$work_dir/preview/index.html"
 grep -q "url('/civic/img/hero.webp')" "$work_dir/preview/index.html"
+if grep -q 'aria-label="Social media"' "$work_dir/preview/index.html"; then
+	printf 'Social links must be hidden when none are configured.\n' >&2
+	exit 1
+fi
 if grep -q 'rel="preload" as="image"' "$work_dir/preview/news/index.html"; then
 	printf 'Hero image must not be preloaded on non-home pages.\n' >&2
 	exit 1
@@ -37,6 +46,10 @@ if grep -q 'fonts.googleapis.com' "$work_dir/preview/css/civic.css" "$work_dir/p
 fi
 grep -q 'href="/civic/news/page/2/"' "$work_dir/preview/news/index.html"
 test -f "$work_dir/preview/news/page/2/index.html"
+if grep -q 'aria-label="Browse news topics"\|class="news-topics"\|taxonomy-browse-mobile' "$work_dir/preview/news/index.html" || grep -q 'aria-label="News topics"' "$work_dir/preview/news/2027/march-council-meeting/index.html"; then
+	printf 'Taxonomy navigation must be hidden when no terms are used.\n' >&2
+	exit 1
+fi
 
 "$hugo_bin" --panicOnWarning --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content" --destination "$work_dir/production"
 test ! -e "$work_dir/production/news/2027/march-council-meeting/index.html"
@@ -152,12 +165,54 @@ if TZ=UTC "$hugo_bin" --noBuildLock --source "$fixture" --themesDir "$theme_pare
 fi
 grep -q 'must use YYYY-MM-DDTHH:MM:SS' "$work_dir/time-error"
 
+taxonomy_content="$work_dir/taxonomy-content"
+mkdir -p "$taxonomy_content/news"
+printf '+++\ntitle = "First post"\ndate = 2024-01-03T09:00:00-06:00\ndescription = "An update about water service."\ncategories = ["Public Works"]\ntags = ["Water", "Town Hall"]\n+++\n\nFull article details.\n' > "$taxonomy_content/news/first.md"
+printf '+++\ntitle = "Second post"\ndate = 2024-01-02T09:00:00-06:00\ntags = ["Water"]\n+++\n' > "$taxonomy_content/news/second.md"
+printf '+++\ntitle = "Untagged post"\ndate = 2024-01-01T09:00:00-06:00\ncategories = []\ntags = []\n+++\n' > "$taxonomy_content/news/untagged.md"
+printf '+++\ntitle = "Other page"\ncategories = ["Other"]\ntags = ["Outside"]\n+++\n' > "$taxonomy_content/other.md"
+"$hugo_bin" --panicOnWarning --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$taxonomy_content" --destination "$work_dir/taxonomy"
+grep -q 'href="/civic/categories/public-works/"' "$work_dir/taxonomy/news/first/index.html"
+grep -q 'href="/civic/tags/town-hall/"' "$work_dir/taxonomy/news/first/index.html"
+grep -q 'href="/civic/categories/"' "$work_dir/taxonomy/news/index.html"
+grep -q 'href="/civic/tags/"' "$work_dir/taxonomy/news/index.html"
+grep -q 'href="/civic/tags/water/"' "$work_dir/taxonomy/news/index.html"
+grep -q '<details class="taxonomy-browse-mobile"><summary>Browse news by topic</summary>' "$work_dir/taxonomy/news/index.html"
+grep -q '<p class="news-summary">An update about water service.</p>' "$work_dir/taxonomy/news/index.html"
+grep -q '<div class="news-topics">' "$work_dir/taxonomy/news/index.html"
+if grep -q 'href="/civic/categories/other/"\|href="/civic/tags/outside/"' "$work_dir/taxonomy/news/index.html"; then
+	printf 'Non-news terms must not appear in news navigation.\n' >&2
+	exit 1
+fi
+if grep -q 'aria-label="News topics"' "$work_dir/taxonomy/news/untagged/index.html"; then
+	printf 'Empty taxonomy metadata must not render.\n' >&2
+	exit 1
+fi
+grep -q 'href="/civic/tags/water/">Water</a><span>2 items</span>' "$work_dir/taxonomy/tags/index.html"
+if grep -q '<time ' "$work_dir/taxonomy/tags/index.html"; then
+	printf 'Taxonomy indexes must not show news dates for terms.\n' >&2
+	exit 1
+fi
+grep -q 'href="/civic/tags/">&larr; All Tags' "$work_dir/taxonomy/tags/water/index.html"
+grep -q 'First post' "$work_dir/taxonomy/tags/water/index.html"
+grep -q 'Second post' "$work_dir/taxonomy/tags/water/page/2/index.html"
+"$hugo_bin" --panicOnWarning --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$taxonomy_content" --baseURL https://example.org/ --destination "$work_dir/taxonomy-root"
+grep -q 'href="/tags/town-hall/"' "$work_dir/taxonomy-root/news/first/index.html"
+"$hugo_bin" --panicOnWarning --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$taxonomy_content" --disableKinds taxonomy,term --destination "$work_dir/taxonomy-disabled"
+if grep -q 'aria-label="Browse news topics"' "$work_dir/taxonomy-disabled/news/index.html" || grep -q 'aria-label="News topics"' "$work_dir/taxonomy-disabled/news/first/index.html"; then
+	printf 'Disabled taxonomies must not render topic navigation.\n' >&2
+	exit 1
+fi
+
 "$hugo_bin" --panicOnWarning --noBuildLock --source "$theme_dir/exampleSite" --themesDir "$theme_parent" --theme "$theme_name" --destination "$work_dir/example"
+grep -q 'data-palette="federal"' "$work_dir/example/index.html"
 grep -q '<div class="service-grid"><a href="/adahlen-civic/meetings/"' "$work_dir/example/index.html"
 grep -q '<a href="/adahlen-civic/news/"><span class="service-number">02</span>' "$work_dir/example/index.html"
 grep -q 'href="/adahlen-civic/legislation/"' "$work_dir/example/index.html"
 grep -q 'href="/adahlen-civic/contact/"' "$work_dir/example/index.html"
 grep -q '/adahlen-civic/img/wabasha-main-street.jpg' "$work_dir/example/index.html"
+grep -q '<a href="https://facebook.example/example-city">Facebook (example)</a>' "$work_dir/example/index.html"
+grep -q '<a href="https://instagram.example/example-city">Instagram (example)</a>' "$work_dir/example/index.html"
 grep -q 'clerk@example.org' "$work_dir/example/contact/index.html"
 grep -q 'not adopted ordinances' "$work_dir/example/legislation/index.html"
 grep -q 'alt="Aerial view of a small downtown surrounded by greenery in Lanesboro, Minnesota"' "$work_dir/example/community/index.html"
@@ -181,4 +236,24 @@ grep -q '<strong>Status:</strong> Cancelled' "$work_dir/example/meetings/2027-01
 grep -q 'No agenda is available.' "$work_dir/example/meetings/2027-01-05-special/index.html"
 grep -q 'No minutes are available.' "$work_dir/example/meetings/2027-01-05-special/index.html"
 grep -q 'January special council meeting</a></h4><span>Cancelled</span>' "$work_dir/example/meetings/index.html"
+grep -q 'href="/adahlen-civic/categories/notice/"' "$work_dir/example/news/index.html"
+grep -q 'href="/adahlen-civic/tags/water/"' "$work_dir/example/news/index.html"
+grep -q 'Winter street parking reminder' "$work_dir/example/categories/notice/index.html"
+grep -q 'Hydrant flushing notice' "$work_dir/example/tags/water/index.html"
+grep -q 'Welcome to Example City' "$work_dir/example/news/page/2/index.html"
+grep -q 'The upcoming council schedule is available on the meetings page' "$work_dir/example/news/index.html"
+if grep -q 'class="news-summary"\|class="news-topics"' "$work_dir/example/index.html"; then
+	printf 'Homepage updates must remain compact.\n' >&2
+	exit 1
+fi
+printf '\n[params.colors]\naccent_light = "#234567"\naccent_dark = "#fff; color:red"\n' >> "$fixture/hugo.toml"
+HUGO_PARAMS_PALETTE=minimal "$hugo_bin" --panicOnWarning --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content" --destination "$work_dir/palette-minimal"
+grep -q 'data-palette="minimal"' "$work_dir/palette-minimal/index.html"
+grep -q 'accent-light: #234567;' "$work_dir/palette-minimal/index.html"
+if grep -q 'color:red\|accent-dark:' "$work_dir/palette-minimal/index.html"; then
+	printf 'Invalid custom accent must be ignored.\n' >&2
+	exit 1
+fi
+HUGO_PARAMS_PALETTE=unknown "$hugo_bin" --panicOnWarning --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content" --destination "$work_dir/palette-fallback"
+grep -q 'data-palette="classic"' "$work_dir/palette-fallback/index.html"
 printf 'Civic smoke test passed.\n'

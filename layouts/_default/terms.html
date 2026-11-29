@@ -1,0 +1,8 @@
+{{ define "main" }}
+<div class="page-heading"><div class="container"><p class="eyebrow">{{ site.Title }}</p><h1>{{ .Title }}</h1>{{ with .Description }}<p>{{ . }}</p>{{ end }}</div></div>
+<div class="container listing"><div class="prose">{{ .Content }}</div>
+  <ul class="taxonomy-terms">
+    {{ range .Pages.ByTitle }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a><span>{{ len .Pages }} {{ if eq (len .Pages) 1 }}item{{ else }}items{{ end }}</span></li>{{ else }}<li>No topics have been posted yet.</li>{{ end }}
+  </ul>
+</div>
+{{ end }}

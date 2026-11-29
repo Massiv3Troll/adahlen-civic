@@ -1,0 +1,7 @@
+{{ $categories := .GetTerms "categories" }}{{ $tags := .GetTerms "tags" }}
+{{ if or $categories $tags }}
+<nav class="taxonomy-meta" aria-label="News topics">
+  {{ with $categories }}<div><strong>Categories</strong><ul>{{ range . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}</ul></div>{{ end }}
+  {{ with $tags }}<div><strong>Tags</strong><ul>{{ range . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}</ul></div>{{ end }}
+</nav>
+{{ end }}

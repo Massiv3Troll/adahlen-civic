@@ -1,5 +1,15 @@
-<article class="news-item">
-  {{ $date := partial "civic-local-time.html" .Date }}<time datetime="{{ $date.Format "2006-01-02" }}">{{ $date.Format "January 2, 2006" }}</time>
-  <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+{{ $page := .page }}
+<article class="news-item{{ if .details }} news-item-detailed{{ end }}">
+  {{ $date := partial "civic-local-time.html" $page.Date }}<time datetime="{{ $date.Format "2006-01-02" }}">{{ $date.Format "January 2, 2006" }}</time>
+  <div class="news-item-body"><h3><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></h3>
+    {{ if .details }}
+    {{ with ($page.Description | default $page.Summary | plainify | strings.TrimSpace) }}<p class="news-summary">{{ . | truncate 180 }}</p>{{ end }}
+    {{ $categories := $page.GetTerms "categories" }}{{ $tags := $page.GetTerms "tags" }}
+    {{ if or $categories $tags }}<div class="news-topics">
+      {{ with $categories }}<div><span>Categories:</span> {{ range $index, $term := . }}{{ if $index }}, {{ end }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</div>{{ end }}
+      {{ with $tags }}<div><span>Tags:</span> {{ range $index, $term := . }}{{ if $index }}, {{ end }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</div>{{ end }}
+    </div>{{ end }}
+    {{ end }}
+  </div>
   <span class="news-arrow" aria-hidden="true">&rarr;</span>
 </article>

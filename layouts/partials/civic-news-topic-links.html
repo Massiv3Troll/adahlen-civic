@@ -1,0 +1,2 @@
+{{ with .categories }}<div><strong><a href="{{ $.categoriesPage.RelPermalink }}">Categories</a></strong><ul>{{ range . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}</ul></div>{{ end }}
+{{ with .tags }}<div><strong><a href="{{ $.tagsPage.RelPermalink }}">Tags</a></strong><ul>{{ range . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}</ul></div>{{ end }}

@@ -4,6 +4,7 @@ locale = "en-us"
 timeZone = "America/Chicago"
 
 [params]
+palette = "federal"
 description = "A fictional example of the Civic theme."
 hero_eyebrow = "A fictional Minnesota community"
 hero_title = "Example City"
@@ -15,6 +16,14 @@ email = "clerk@example.org"
 [params.hero_link]
 label = "Contact city hall"
 url = "contact/"
+
+[[params.social]]
+name = "Facebook (example)"
+url = "https://facebook.example/example-city"
+
+[[params.social]]
+name = "Instagram (example)"
+url = "https://instagram.example/example-city"
 
 [[params.services]]
 title = "Meetings"
