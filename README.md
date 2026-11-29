@@ -13,7 +13,7 @@ In your Hugo site, add the theme as a submodule and set the theme in `hugo.toml`
 
 ```sh
 git submodule add https://github.com/Massiv3Troll/adahlen-civic.git themes/civic
-git -C themes/civic checkout v3.1.0
+git -C themes/civic checkout v3.2.0
 git add .gitmodules themes/civic
 ```
 
@@ -85,9 +85,17 @@ Choose a site-wide palette with `[params] palette` in `hugo.toml`:
 
 - `classic` is the original Civic palette and remains the default when the setting is omitted or unrecognized.
 - `federal` uses a blue and neutral palette inspired by the [U.S. Web Design System](https://designsystem.digital.gov/design-tokens/color/overview/). The example site uses this option.
-- `minimal` uses a charcoal, blue, and yellow-focus palette inspired by GOV.UK's high-contrast approach. Blue is used for actions; colors are not used alone to communicate status.
+- `minimal` uses charcoal, blue links, green buttons, and yellow focus inspired by GOV.UK's high-contrast approach.
+- `teal` uses deep teal, cyan-inspired links, and orange accents.
+- `forest` pairs pine green with leaf green and terracotta accents.
+- `transit` pairs transit blue with steel teal and signal orange.
+- `heritage` uses burgundy, slate blue, and antique gold.
+- `nord` pairs polar slate with Nordic blue and frost cyan.
+- `coastal` uses deep ocean, harbor blue, and coral.
+- `desert` pairs indigo with canyon rust and ochre.
+- `health` uses plum, medical teal, and warm amber.
 
-Each palette supports light, dark, and system appearance. Visitors can choose an appearance with the existing selector; without JavaScript, the system preference is used automatically. These are Civic palettes inspired by public design guidance, not the complete USWDS or GOV.UK design systems, and selecting one does not by itself establish accessibility or legal compliance.
+Each palette supports light, dark, and system appearance. Visitors can choose an appearance with the existing selector; without JavaScript, the system preference is used automatically. Some link shades are darker or lighter than the source palette to maintain contrast. Accent rules are decorative, not status indicators; colors must not be used alone to communicate status. These are Civic palettes inspired by public design guidance, not the complete USWDS or GOV.UK design systems, and selecting one does not by itself establish accessibility or legal compliance.
 
 Existing custom accent settings still override the selected palette. They are optional:
 

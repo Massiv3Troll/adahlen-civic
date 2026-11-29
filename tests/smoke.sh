@@ -27,7 +27,7 @@ printf 'test attachment\n' > "$work_dir/content/news/2027/march-council-meeting/
 grep -q 'href="/civic/news/2027/march-council-meeting/"' "$work_dir/preview/index.html"
 grep -q 'href="notice.pdf"' "$work_dir/preview/news/2027/march-council-meeting/index.html"
 test -f "$work_dir/preview/news/2027/march-council-meeting/notice.pdf"
-grep -q 'href="/civic/css/civic.css?v=2"' "$work_dir/preview/index.html"
+grep -q 'href="/civic/css/civic.css?v=3"' "$work_dir/preview/index.html"
 grep -q 'data-palette="classic"' "$work_dir/preview/index.html"
 grep -q '<link rel="preload" as="image" fetchpriority="high" href="/civic/img/hero.webp">' "$work_dir/preview/index.html"
 grep -q "url('/civic/img/hero.webp')" "$work_dir/preview/index.html"
@@ -168,7 +168,7 @@ grep -q 'must use YYYY-MM-DDTHH:MM:SS' "$work_dir/time-error"
 taxonomy_content="$work_dir/taxonomy-content"
 mkdir -p "$taxonomy_content/news"
 printf '+++\ntitle = "First post"\ndate = 2024-01-03T09:00:00-06:00\ndescription = "An update about water service."\ncategories = ["Public Works"]\ntags = ["Water", "Town Hall"]\n+++\n\nFull article details.\n' > "$taxonomy_content/news/first.md"
-printf '+++\ntitle = "Second post"\ndate = 2024-01-02T09:00:00-06:00\ntags = ["Water"]\n+++\n' > "$taxonomy_content/news/second.md"
+printf '+++\ntitle = "Second post"\ndate = 2024-01-02T09:00:00-06:00\ntags = ["Water"]\n+++\n\nRock &amp; Roll and the city\047s budget. &lt;img src=x onerror=alert(1)&gt;\n' > "$taxonomy_content/news/second.md"
 printf '+++\ntitle = "Untagged post"\ndate = 2024-01-01T09:00:00-06:00\ncategories = []\ntags = []\n+++\n' > "$taxonomy_content/news/untagged.md"
 printf '+++\ntitle = "Other page"\ncategories = ["Other"]\ntags = ["Outside"]\n+++\n' > "$taxonomy_content/other.md"
 "$hugo_bin" --panicOnWarning --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$taxonomy_content" --destination "$work_dir/taxonomy"
@@ -196,6 +196,12 @@ fi
 grep -q 'href="/civic/tags/">&larr; All Tags' "$work_dir/taxonomy/tags/water/index.html"
 grep -q 'First post' "$work_dir/taxonomy/tags/water/index.html"
 grep -q 'Second post' "$work_dir/taxonomy/tags/water/page/2/index.html"
+grep -q 'Rock &amp; Roll and the city.s budget' "$work_dir/taxonomy/tags/water/page/2/index.html"
+grep -q '&lt;img src=x onerror=alert(1)&gt;' "$work_dir/taxonomy/tags/water/page/2/index.html"
+if grep -q '&amp;amp;\|<img src=x onerror=alert(1)>' "$work_dir/taxonomy/tags/water/page/2/index.html"; then
+	printf 'Summary content must be escaped exactly once.\n' >&2
+	exit 1
+fi
 "$hugo_bin" --panicOnWarning --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$taxonomy_content" --baseURL https://example.org/ --destination "$work_dir/taxonomy-root"
 grep -q 'href="/tags/town-hall/"' "$work_dir/taxonomy-root/news/first/index.html"
 "$hugo_bin" --panicOnWarning --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$taxonomy_content" --disableKinds taxonomy,term --destination "$work_dir/taxonomy-disabled"
@@ -242,6 +248,11 @@ grep -q 'Winter street parking reminder' "$work_dir/example/categories/notice/in
 grep -q 'Hydrant flushing notice' "$work_dir/example/tags/water/index.html"
 grep -q 'Welcome to Example City' "$work_dir/example/news/page/2/index.html"
 grep -q 'The upcoming council schedule is available on the meetings page' "$work_dir/example/news/index.html"
+if grep -q 'city&amp;rsquo;s' "$work_dir/example/news/index.html"; then
+	printf 'News summary must not display escaped HTML entities.\n' >&2
+	exit 1
+fi
+grep -q 'city.s budget process' "$work_dir/example/news/index.html"
 if grep -q 'class="news-summary"\|class="news-topics"' "$work_dir/example/index.html"; then
 	printf 'Homepage updates must remain compact.\n' >&2
 	exit 1
@@ -256,4 +267,8 @@ if grep -q 'color:red\|accent-dark:' "$work_dir/palette-minimal/index.html"; the
 fi
 HUGO_PARAMS_PALETTE=unknown "$hugo_bin" --panicOnWarning --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content" --destination "$work_dir/palette-fallback"
 grep -q 'data-palette="classic"' "$work_dir/palette-fallback/index.html"
+for palette in federal minimal teal forest transit heritage nord coastal desert health; do
+	HUGO_PARAMS_PALETTE="$palette" "$hugo_bin" --quiet --panicOnWarning --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content" --destination "$work_dir/palette-$palette"
+	grep -q "data-palette=\"$palette\"" "$work_dir/palette-$palette/index.html"
+done
 printf 'Civic smoke test passed.\n'
