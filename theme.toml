@@ -1,0 +1,3 @@
+name = "Civic"
+description = "A responsive Hugo theme for community and local government websites."
+min_version = "0.120.0"

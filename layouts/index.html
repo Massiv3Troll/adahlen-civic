@@ -1,0 +1,21 @@
+{{ define "main" }}
+<section class="hero" aria-labelledby="hero-title"{{ with site.Params.hero_image }} style="--hero-image: url('{{ . | relURL }}')"{{ end }}>
+  <div class="container hero-content">
+    {{ with site.Params.hero_eyebrow }}<p class="eyebrow">{{ . }}</p>{{ end }}
+    <h1 id="hero-title">{{ site.Params.hero_title | default site.Title }}</h1>
+    {{ with site.Params.hero_description }}<p class="hero-description">{{ . }}</p>{{ end }}
+    {{ with site.Params.hero_link }}<a class="button" href="{{ .url | relURL }}">{{ .label }} <span aria-hidden="true">&rarr;</span></a>{{ end }}
+    {{ with site.Params.bill_pay }}{{ if and .url .label }}<a class="button button-secondary" href="{{ .url | relURL }}">{{ .label }} <span aria-hidden="true">&rarr;</span></a>{{ end }}{{ end }}
+  </div>
+</section>
+{{ with site.Params.services }}
+<section class="services" aria-labelledby="services-title"><div class="container">
+  <div class="section-heading"><div><p class="eyebrow">{{ site.Params.services_eyebrow | default "City services" }}</p><h2 id="services-title">{{ site.Params.services_title | default "How can we help?" }}</h2></div></div>
+  <div class="service-grid">{{ range $index, $service := . }}<a href="{{ .url | relURL }}"><span class="service-number">{{ printf "%02d" (add $index 1) }}</span><strong>{{ .title }}</strong><span>{{ .description }}</span><span class="arrow" aria-hidden="true">&rarr;</span></a>{{ end }}</div>
+</div></section>
+{{ end }}
+<section class="updates" aria-labelledby="updates-title"><div class="container">
+  <div class="section-heading"><div><p class="eyebrow">{{ site.Params.news_eyebrow | default "Community updates" }}</p><h2 id="updates-title">{{ site.Params.news_title | default "Latest updates" }}</h2></div><a class="text-link" href="{{ "news/" | relURL }}">All news &amp; notices <span aria-hidden="true">&rarr;</span></a></div>
+  <div class="news-list">{{ range first 4 (where site.RegularPages "Section" "news") }}{{ partial "civic-news-item.html" . }}{{ else }}<p>No updates have been posted yet.</p>{{ end }}</div>
+</div></section>
+{{ end }}

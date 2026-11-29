@@ -1,0 +1,9 @@
+{{ define "main" }}
+<div class="page-heading"><div class="container"><p class="eyebrow">{{ site.Title }}</p><h1>{{ .Title }}</h1>{{ with .Description }}<p>{{ . }}</p>{{ end }}</div></div>
+<div class="container listing"><div class="prose">{{ .Content }}</div>
+  {{ $pages := .Pages }}{{ if eq .Section "news" }}{{ $pages = .RegularPagesRecursive }}{{ end }}
+  {{ $paginator := .Paginate $pages }}
+  <div class="news-list">{{ range $paginator.Pages }}{{ partial "civic-news-item.html" . }}{{ else }}<p>No updates have been posted yet.</p>{{ end }}</div>
+  {{ if gt $paginator.TotalPages 1 }}<nav class="pagination" aria-label="Pagination">{{ with $paginator.Prev }}<a href="{{ .URL }}">&larr; Newer</a>{{ end }}<span>Page {{ $paginator.PageNumber }} of {{ $paginator.TotalPages }}</span>{{ with $paginator.Next }}<a href="{{ .URL }}">Older &rarr;</a>{{ end }}</nav>{{ end }}
+</div>
+{{ end }}

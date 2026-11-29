@@ -1,0 +1,22 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-brand" href="{{ "" | relURL }}">{{ site.Title }}</a>
+    <div class="header-actions"><nav aria-label="Main navigation">
+      <ul class="desktop-navigation">
+        {{ range site.Menus.main.ByWeight }}
+        <li><a href="{{ .URL | relURL }}"{{ if or (eq $.RelPermalink (.URL | relURL)) ($.IsMenuCurrent "main" .) }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+        {{ end }}
+      </ul>
+      <details class="mobile-navigation">
+        <summary aria-label="Toggle navigation"><span aria-hidden="true">&#9776;</span><span class="nav-label">Menu</span></summary>
+        <ul>
+          {{ range site.Menus.main.ByWeight }}
+          <li><a href="{{ .URL | relURL }}"{{ if or (eq $.RelPermalink (.URL | relURL)) ($.IsMenuCurrent "main" .) }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+          {{ end }}
+        </ul>
+      </details>
+    </nav>
+    <label class="appearance-control" hidden>Appearance <select aria-label="Appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    </div>
+  </div>
+</header>

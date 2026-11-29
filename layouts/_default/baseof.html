@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="{{ "js/appearance.js" | relURL }}?v=1"></script>
+  <title>{{ if not .IsHome }}{{ .Title }} | {{ end }}{{ site.Title }}</title>
+  {{ with .Description | default site.Params.description }}<meta name="description" content="{{ . }}">{{ end }}
+  <link rel="stylesheet" href="{{ "css/civic.css" | relURL }}">
+  {{ with site.Params.colors }}
+  <style>:root {
+    {{ with .accent_light }}{{ if findRE `^#[0-9a-fA-F]{6}$` . }}--accent-light: {{ . | safeCSS }};{{ end }}{{ end }}
+    {{ with .accent_dark }}{{ if findRE `^#[0-9a-fA-F]{6}$` . }}--accent-dark: {{ . | safeCSS }};{{ end }}{{ end }}
+  }</style>
+  {{ end }}
+  {{ with site.Params.favicon }}<link rel="icon" href="{{ . | relURL }}">{{ end }}
+  {{ with .OutputFormats.Get "RSS" }}<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}" title="{{ site.Title }}">{{ end }}
+  {{ if not hugo.IsServer }}{{ template "_internal/google_analytics.html" . }}{{ end }}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  {{ partial "civic-header.html" . }}
+  <main id="main-content">{{ block "main" . }}{{ end }}</main>
+  {{ partial "civic-footer.html" . }}
+</body>
+</html>

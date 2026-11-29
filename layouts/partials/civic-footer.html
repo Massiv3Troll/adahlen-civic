@@ -1,0 +1,11 @@
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div><p class="eyebrow">{{ site.Params.footer_label | default "Contact" }}</p><h2>{{ site.Title }}</h2>
+      {{ with site.Params.address_lines }}<address>{{ range . }}{{ . }}<br>{{ end }}</address>{{ end }}
+      {{ with site.Params.email }}<a href="mailto:{{ . }}">{{ . }}</a>{{ end }}
+      {{ with site.Params.social }}<ul class="social-links" aria-label="Social media">{{ range . }}{{ if and .name .url }}<li><a href="{{ .url | safeURL }}">{{ .name }}</a></li>{{ end }}{{ end }}</ul>{{ end }}
+    </div>
+    <nav aria-label="Footer navigation"><ul>{{ range site.Menus.main.ByWeight }}<li><a href="{{ .URL | relURL }}">{{ .Name }}</a></li>{{ end }}</ul></nav>
+  </div>
+  <div class="container footer-bottom">&copy; {{ now.Year }} {{ site.Title }}</div>
+</footer>
