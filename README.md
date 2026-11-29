@@ -126,11 +126,15 @@ Use semantic headings, descriptive links and meaningful image alternatives in co
 
 For U.S. state and local governments, review the [DOJ's Title II web rule](https://www.ada.gov/resources/2024-03-08-web-rule/) and [first steps guidance](https://www.ada.gov/resources/web-rule-first-steps/), including its specific deadlines and limited exceptions. Content authors should publish accessible HTML and assess PDFs and vendor-provided services as well.
 
+See the [Accessibility statement](ACCESSIBILITY.md) for supported environments, known limitations, and how to report a barrier.
+
 ## Contributing
 
 Issues and pull requests are welcome. Describe the problem or feature, make a focused change on a branch, and include screenshots for visual changes. Before submitting, build a site with `hugo`, check desktop and mobile layouts in light and dark modes, and verify keyboard navigation and readable contrast. Do not include private data, unlicensed images, or real payment links in examples.
 
 Run the smoke test from the theme repository with `sh tests/smoke.sh`. It checks draft generation, bundled attachments, production draft exclusion, pagination, and subdirectory URLs, and fails on Hugo build warnings. Set `HUGO_BIN` to a Hugo executable to test another version. Automated checks do not replace manual accessibility testing.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete workflow, the [Code of Conduct](CODE_OF_CONDUCT.md) for community expectations, and the [Security Policy](SECURITY.md) for reporting vulnerabilities.
 
 ## License
 
