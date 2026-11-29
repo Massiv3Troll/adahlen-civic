@@ -13,13 +13,15 @@ In your Hugo site, add the theme as a submodule and set the theme in `hugo.toml`
 
 ```sh
 git submodule add https://github.com/Massiv3Troll/adahlen-civic.git themes/civic
+git -C themes/civic checkout v1.0.0
+git add .gitmodules themes/civic
 ```
 
 ```toml
 theme = "civic"
 ```
 
-When cloning a site that uses the submodule, run `git clone --recurse-submodules <site-repository>` or `git submodule update --init --recursive`. Run `hugo server --buildDrafts` to preview and `hugo` to build.
+Commit the site's submodule pointer to pin the release. When cloning a site that uses the submodule, run `git clone --recurse-submodules <site-repository>` or `git submodule update --init --recursive`. Run `hugo server --buildDrafts` to preview and `hugo` to build. To upgrade later, fetch the theme tags, check out the desired tag inside `themes/civic`, test the site, and commit the updated submodule pointer in the site repository.
 
 ## Configuration
 
@@ -79,7 +81,33 @@ Place the hero image and favicon under the site's `static/` directory. Omit `her
 
 ## News and PDFs
 
-Create an update with `hugo new content/news/2026/example.md`, edit the draft, and preview with `hugo server --buildDrafts`. Set `draft = false` when ready to publish. Put PDFs in `static/pdf/` and use normal Markdown, for example `[Meeting notice (PDF)](/pdf/notice.pdf)`. Include important information in the page itself. For sites hosted under a subdirectory, use links that include that base path.
+From the Hugo site's root directory, create a draft page bundle using a unique, lowercase, hyphenated folder name:
+
+```sh
+hugo new content news/2027/march-council-meeting/index.md
+```
+
+The theme's `archetypes/news.md` derives the title from the bundle folder and sets `draft = true`. It also supports standalone files such as `news/2027/water-update.md`. A site's own `archetypes/news.md` takes precedence over the theme's archetype.
+
+Edit `content/news/2027/march-council-meeting/index.md`. Change the title and publication date as needed, and write the update below the front matter. The date is displayed and used for sorting; put any event date, time, and location in the body. For notices, change `categories = ["news"]` to `categories = ["notice"]` if appropriate. With Hugo's default date configuration, future-dated posts are omitted from normal builds.
+
+Keep a post-specific PDF in the same folder as `index.md` and link to it in Markdown:
+
+```markdown
+[Meeting notice (PDF)](notice.pdf)
+```
+
+Hugo publishes the bundled PDF alongside the page. Put shared documents in `static/pdf/` instead; links to those documents must account for the site's base path. Include important information in accessible HTML and review PDFs for accessibility.
+
+Preview drafts and scheduled posts locally:
+
+```sh
+hugo server --buildDrafts --buildFuture
+```
+
+Check the post, its links, the News page, and the homepage. Stop the server with `Ctrl+C`, set `draft = false` when ready, and run `hugo` to build the production site. The homepage shows the four newest published updates; `/news/` lists all published updates. The build must be deployed to the site's hosting provider. Scheduled posts need a rebuild and deployment after their publication time; Hugo does not publish them automatically.
+
+Use `hugo list drafts` to find drafts and `hugo list all` to inspect publication dates. Edit published posts in place and preserve their URLs; if removing a post, account for existing links, recordkeeping, and obsolete generated files on the host. For a clean release, build into a new empty destination because Hugo does not remove obsolete files from an existing output directory.
 
 ## Photo galleries
 
@@ -101,6 +129,8 @@ For U.S. state and local governments, review the [DOJ's Title II web rule](https
 ## Contributing
 
 Issues and pull requests are welcome. Describe the problem or feature, make a focused change on a branch, and include screenshots for visual changes. Before submitting, build a site with `hugo`, check desktop and mobile layouts in light and dark modes, and verify keyboard navigation and readable contrast. Do not include private data, unlicensed images, or real payment links in examples.
+
+Run the smoke test from the theme repository with `sh tests/smoke.sh`. It checks draft generation, bundled attachments, production draft exclusion, and subdirectory URLs. Set `HUGO_BIN` to a Hugo executable to test another version. Automated checks do not replace manual accessibility testing.
 
 ## License
 

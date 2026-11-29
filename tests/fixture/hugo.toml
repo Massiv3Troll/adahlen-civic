@@ -1,0 +1,9 @@
+baseURL = "https://example.org/civic/"
+title = "Example City"
+
+[params]
+hero_title = "Example City"
+
+[[menu.main]]
+name = "News"
+url = "/news/"

@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+
+theme_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+theme_parent=$(dirname "$theme_dir")
+theme_name=$(basename "$theme_dir")
+fixture="$theme_dir/tests/fixture"
+hugo_bin=${HUGO_BIN:-hugo}
+work_dir=$(mktemp -d)
+trap 'rm -rf "$work_dir"' EXIT HUP INT TERM
+mkdir -p "$work_dir/content"
+
+"$hugo_bin" new content news/2027/march-council-meeting/index.md --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content"
+post="$work_dir/content/news/2027/march-council-meeting/index.md"
+grep -q 'title = "March Council Meeting"' "$post"
+grep -q 'draft = true' "$post"
+printf '\n[Meeting notice (PDF)](notice.pdf)\n' >> "$post"
+printf 'test attachment\n' > "$work_dir/content/news/2027/march-council-meeting/notice.pdf"
+
+"$hugo_bin" --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content" --buildDrafts --destination "$work_dir/preview"
+grep -q 'href="/civic/news/2027/march-council-meeting/"' "$work_dir/preview/index.html"
+grep -q 'href="notice.pdf"' "$work_dir/preview/news/2027/march-council-meeting/index.html"
+test -f "$work_dir/preview/news/2027/march-council-meeting/notice.pdf"
+grep -q 'href="/civic/css/civic.css"' "$work_dir/preview/index.html"
+
+"$hugo_bin" --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content" --destination "$work_dir/production"
+test ! -e "$work_dir/production/news/2027/march-council-meeting/index.html"
+printf 'Civic smoke test passed.\n'
