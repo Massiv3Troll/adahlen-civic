@@ -1,6 +1,7 @@
 baseURL = "https://example.org/civic/"
 title = "Example City"
 locale = "en-us"
+timeZone = "America/Chicago"
 
 [pagination]
 pagerSize = 1

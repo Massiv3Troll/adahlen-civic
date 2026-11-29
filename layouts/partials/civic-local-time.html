@@ -1,0 +1,19 @@
+{{- $value := . -}}
+{{- $parsed := time.AsTime $value -}}
+{{- if eq (printf "%T" $value) "string" -}}
+  {{- if and (not (findRE `(Z|[+-]\d{2}:?\d{2})$` $value)) (not (findRE `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$` $value)) -}}
+    {{- errorf "Offset-free local date/time %q must use YYYY-MM-DDTHH:MM:SS." $value -}}
+  {{- end -}}
+  {{- if findRE `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$` $value -}}
+    {{- if ne ($parsed.Format "2006-01-02T15:04:05") $value -}}
+      {{- errorf "Invalid local date/time %q: it does not exist in the configured timeZone; specify a valid time." $value -}}
+    {{- end -}}
+    {{- range slice "-2h" "-1h" "-30m" "30m" "1h" "2h" -}}
+      {{- if eq (($parsed.Add (time.ParseDuration .)).Format "2006-01-02T15:04:05") $value -}}
+        {{- errorf "Ambiguous local date/time %q in the configured timeZone; specify an explicit UTC offset." $value -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $zone := (time.AsTime "2000-01-01").Location.String -}}
+{{- return (time.In $zone $parsed) -}}

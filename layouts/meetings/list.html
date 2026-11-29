@@ -3,13 +3,24 @@
 <div class="container listing">
   <div class="prose">{{ .Content }}</div>
   <h2>Meeting records</h2>
-  <div class="news-list">
-    {{ range sort .RegularPagesRecursive "Params.meeting_start" "desc" }}
-    <article class="news-item">
-      {{ with .Params.meeting_start }}{{ $start := time.AsTime . }}<time datetime="{{ $start.Format "2006-01-02T15:04:05Z07:00" }}">{{ $start.Format "January 2, 2006 at 3:04 PM MST" }}</time>{{ end }}
-      <div><h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>{{ with .Params.meeting_status }}<span>{{ . }}</span>{{ end }}</div><span class="news-arrow" aria-hidden="true">&rarr;</span>
-    </article>
-    {{ else }}<p>No meetings have been posted yet.</p>{{ end }}
-  </div>
+  {{ $meetings := slice }}{{ $years := slice }}
+  {{ range .RegularPagesRecursive }}
+    {{ $meeting := . }}{{ $year := "" }}{{ $date := "" }}
+    {{ with .Params.meeting_start }}{{ $start := partial "civic-local-time.html" . }}{{ $year = $start.Format "2006" }}{{ $date = $start.Format "2006-01-02T15:04:05.999999999" }}{{ end }}
+    {{ $years = $years | append $year }}{{ $meetings = $meetings | append (dict "year" $year "date" $date "page" $meeting) }}
+  {{ end }}
+  {{ range sort (uniq $years) "value" "desc" }}
+  <section class="meeting-year" aria-label="{{ if . }}Meetings in {{ . }}{{ else }}Meetings with no date{{ end }}">
+    <h3>{{ . | default "Date to be announced" }}</h3>
+    <div class="news-list">
+      {{ range where (sort $meetings "date" "asc") "year" . }}{{ with .page }}
+      <article class="news-item">
+        {{ with .Params.meeting_start }}{{ $start := partial "civic-local-time.html" . }}<time datetime="{{ $start.Format "2006-01-02T15:04:05Z07:00" }}">{{ $start.Format "January 2, 2006 at 3:04 PM MST" }}</time>{{ else }}<span>Date to be announced</span>{{ end }}
+        <div><h4><a href="{{ .RelPermalink }}">{{ .Title }}</a></h4>{{ with .Params.meeting_status }}<span>{{ . }}</span>{{ end }}</div><span class="news-arrow" aria-hidden="true">&rarr;</span>
+      </article>
+      {{ end }}{{ end }}
+    </div>
+  </section>
+  {{ else }}<p>No meetings have been posted yet.</p>{{ end }}
 </div>
 {{ end }}

@@ -13,7 +13,7 @@ In your Hugo site, add the theme as a submodule and set the theme in `hugo.toml`
 
 ```sh
 git submodule add https://github.com/Massiv3Troll/adahlen-civic.git themes/civic
-git -C themes/civic checkout v2.1.0
+git -C themes/civic checkout v3.0.0
 git add .gitmodules themes/civic
 ```
 
@@ -32,6 +32,7 @@ baseURL = "https://example.org/"
 locale = "en-us"
 title = "Example City"
 theme = "civic"
+timeZone = "America/Chicago"
 
 [params]
   description = "The official website of Example City."
@@ -76,6 +77,8 @@ theme = "civic"
 ```
 
 Add more `[[params.services]]`, `[[params.social]]`, and `[[menu.main]]` entries as needed. Social links are labeled using `name`, so any platform can be added. Check payment and social URLs with the municipality before publishing. The location is set with `hero_eyebrow` and `address_lines`; `title` sets the site name, and `hero_title` optionally overrides the homepage heading. Other optional settings include `services_eyebrow`, `services_title`, `news_title`, and `footer_label`.
+
+Set Hugo's site-wide `timeZone` to an [IANA time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones), such as `America/Chicago` for Minnesota. Hugo uses it to interpret offset-free dates, including publication dates, and the theme uses it to display news and meeting dates and the footer year. Without this setting Hugo defaults to UTC. The build host must have time zone data installed. Check the effect on existing dates when changing the time zone, especially around midnight; the theme does not convert arbitrary dates written in page text or change times to a visitor's time zone.
 
 Place the hero image and favicon under the site's `static/` directory. Omit `hero_image` for a solid background. Use six-digit hex colors for `accent_light` and `accent_dark`; invalid values are ignored. Check contrast against both light and dark backgrounds before publishing, especially for links and small text. Visitors can choose light, dark, or their system setting; without JavaScript, the system preference is used automatically.
 
@@ -128,16 +131,20 @@ Edit the generated file, for example:
 title = "January council meeting"
 date = 2026-12-01T09:00:00-06:00
 draft = false
-meeting_start = 2027-01-12T18:00:00-06:00
+meeting_start = "2027-01-12T18:00:00"
 location = "City Hall, 123 Main Street"
 meeting_type = "Regular"
 purpose = ""
 +++
 ```
 
-Set `meeting_start` to the actual local date and time with its correct UTC offset, including daylight saving time when applicable. It controls the displayed meeting time and the newest-first list, independently of the publication `date`. Do not put the meeting date in `date`: future publication dates are excluded from normal Hugo builds. The archetype leaves the meeting time and location blank so you must supply verified values. Use the body for participation information, accessibility, and other details. For a special meeting, set `meeting_type = "Special"` and provide its specific `purpose`; use `meeting_status = "Cancelled"` or another clear status when appropriate. Keep the original URL and explain changes in the body.
+Set `meeting_start` to the actual local date and time as a **quoted** string in the format `YYYY-MM-DDTHH:MM:SS`. Hugo uses the site's `timeZone` to determine the correct offset and daylight-saving abbreviation for that date. For example, with `America/Chicago`, `"2027-01-12T18:00:00"` is CST and `"2027-07-13T18:00:00"` is CDT. Keep the quotes: an unquoted TOML datetime without an offset is not a portable way to specify local time.
 
-Create `agenda.md` in the same meeting bundle when the agenda is ready to publish, then add `minutes.md` after the meeting. Their Markdown contents appear under Agenda and Minutes on the meeting page; until each file exists, the page says it is not yet posted. Label minutes as draft or approved and give the approval date in the text, as appropriate. These files are published as soon as the meeting is published and the site is rebuilt: do not put unpublished or confidential material in a published bundle. Include the text in accessible HTML and, if needed, put PDFs in the bundle and link to them from the Markdown, for example `[Agenda packet (PDF)](packet.pdf)`. Use a trailing slash in meeting URLs so relative attachment links resolve correctly.
+Times that do not exist during the spring transition fail the build. During a repeated hour in `America/Chicago`, the build requires an explicit offset to distinguish the two instants, for example `"2027-11-07T01:30:00-05:00"` or `"2027-11-07T01:30:00-06:00"`. The check also detects repeated times caused by 30-minute and two-hour transitions; other historical or regional transition lengths require manual review and an explicit offset. Verify transition times and offsets with the clerk. Existing timestamps with an explicit offset remain supported: they identify a fixed instant and are displayed in the configured site time zone, which may change the shown clock time if the original offset was incorrect. Review existing meeting times when enabling or changing `timeZone`.
+
+`meeting_start` controls the displayed meeting time and list order, independently of the publication `date`. Meetings are grouped by year, newest year first, and ordered by local month, day, and time within each year. Meetings without a start time appear last under "Date to be announced". Do not put the meeting date in `date`: future publication dates are excluded from normal Hugo builds. The archetype leaves the meeting time and location blank so you must supply verified values. Use the body for participation information, accessibility, and other details. For a special meeting, set `meeting_type = "Special"` and provide its specific `purpose`; use `meeting_status = "Cancelled"` or another clear status when appropriate. Keep the original URL and explain changes in the body.
+
+Create `agenda.md` in the same meeting bundle when the agenda is ready to publish, then add `minutes.md` after the meeting. Their Markdown contents appear under Agenda and Minutes on the meeting page; until each file exists, the page says it is not yet posted. For a meeting marked `Cancelled` or `Canceled`, unavailable documents are labeled accordingly, and any published documents remain visible. Label minutes as draft or approved and give the approval date in the text, as appropriate. These files are published as soon as the meeting is published and the site is rebuilt: do not put unpublished or confidential material in a published bundle. Include the text in accessible HTML and, if needed, put PDFs in the bundle and link to them from the Markdown, for example `[Agenda packet (PDF)](packet.pdf)`. Use a trailing slash in meeting URLs so relative attachment links resolve correctly.
 
 Preview with `hugo server --buildDrafts`, review the schedule, time zone, meeting details, documents, and links, then build and deploy. Hugo does not automatically publish a future meeting, agenda, or minutes at a specified time: each change needs a build and deployment. Keep published records and prior versions in accordance with the municipality's records policy; a static website or Git history alone is not a records-management system.
 
@@ -153,7 +160,7 @@ The theme does not validate notice deadlines, deliver notices, track approvals, 
 
 ## Example site
 
-The [example site](https://massiv3troll.github.io/adahlen-civic/) uses fictional content and demonstrates the optional meetings section. From the theme repository's parent directory, preview it with:
+The [example site](https://massiv3troll.github.io/adahlen-civic/) uses fictional content and demonstrates meetings, contact and legislation pages, and a photo gallery. Its stock photographs and reuse terms are listed in [IMAGE-CREDITS.md](exampleSite/IMAGE-CREDITS.md). From the theme repository's parent directory, preview it with:
 
 ```sh
 hugo server --source adahlen-civic/exampleSite --themesDir . --theme adahlen-civic
@@ -190,4 +197,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete workflow, the [Code of C
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Company logos, site content, and photographs belong to their respective owners and are not included in this theme.
+MIT. See [LICENSE](LICENSE). Company logos and site content belong to their respective owners. The example site's photographs are subject to their own terms; see [IMAGE-CREDITS.md](exampleSite/IMAGE-CREDITS.md).

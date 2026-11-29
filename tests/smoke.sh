@@ -44,11 +44,25 @@ test ! -e "$work_dir/production/meetings/index.html"
 
 mkdir -p "$work_dir/content/meetings"
 printf '+++\ntitle = "Meetings"\n+++\n\n## Regular schedule\n\nSecond Tuesday.\n' > "$work_dir/content/meetings/_index.md"
+"$hugo_bin" --panicOnWarning --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content" --destination "$work_dir/meetings-empty"
+grep -q 'No meetings have been posted yet.' "$work_dir/meetings-empty/meetings/index.html"
 "$hugo_bin" new content meetings/2035-01-09-council/index.md --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content"
 meeting="$work_dir/content/meetings/2035-01-09-council/index.md"
 grep -q 'draft = true' "$meeting"
 sed -i 's/draft = true/draft = false/; s/meeting_start = ""/meeting_start = 2035-01-09T18:00:00-06:00/; s/location = ""/location = "City Hall"/' "$meeting"
 "$hugo_bin" new content meetings/draft-meeting/index.md --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content"
+add_meeting() {
+	printf '+++\ntitle = "%s"\nmeeting_start = "%s"\n+++\n' "$2" "$3" > "$work_dir/content/meetings/$1.md"
+}
+add_meeting year-late "2036 December" "2036-12-01T10:00:00-06:00"
+add_meeting year-early "2036 January" "2036-01-01T10:00:00-06:00"
+add_meeting later-month "2035 February" "2035-02-01T10:00:00-06:00"
+add_meeting local-summer "2035 July" "2035-07-10T18:00:00"
+add_meeting later-day "2035 January 10" "2035-01-10T10:00:00-06:00"
+add_meeting earlier-time "2035 January 9 morning" "2035-01-09T09:00:00-06:00"
+add_meeting later-time "2035 January 9 later" "2035-01-09T15:30:00Z"
+add_meeting older-year "2034 December" "2034-12-01T10:00:00-06:00"
+add_meeting no-date "Undated meeting" ""
 "$hugo_bin" --panicOnWarning --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content" --destination "$work_dir/meetings-before"
 meeting_html="$work_dir/meetings-before/meetings/2035-01-09-council/index.html"
 grep -q 'Regular schedule' "$work_dir/meetings-before/meetings/index.html"
@@ -57,6 +71,16 @@ grep -q '2035-01-09T18:00:00-06:00' "$meeting_html"
 grep -q 'Agenda not yet posted.' "$meeting_html"
 grep -q 'Minutes not yet posted.' "$meeting_html"
 test ! -e "$work_dir/meetings-before/meetings/draft-meeting/index.html"
+actual=$(sed -n 's/.*<section class="meeting-year" aria-label="[^"]*">/YEAR/p; s/.*<div><h4><a href="[^"]*">\([^<]*\)<\/a>.*/\1/p' "$work_dir/meetings-before/meetings/index.html")
+expected=$(printf 'YEAR\n2036 January\n2036 December\nYEAR\n2035 January 9 morning\n2035 January 9 later\n2035 01 09 Council\n2035 January 10\n2035 February\n2035 July\nYEAR\n2034 December\nYEAR\nUndated meeting')
+if [ "$actual" != "$expected" ]; then
+	printf 'Unexpected meeting order:\n%s\n' "$actual" >&2
+	exit 1
+fi
+grep -q '<h3>2036</h3>' "$work_dir/meetings-before/meetings/index.html"
+grep -q '2035-07-10T18:00:00-05:00' "$work_dir/meetings-before/meetings/local-summer/index.html"
+grep -q 'July 10, 2035 at 6:00 PM CDT' "$work_dir/meetings-before/meetings/local-summer/index.html"
+grep -q '<h3>Date to be announced</h3>' "$work_dir/meetings-before/meetings/index.html"
 
 meeting_dir=$(dirname "$meeting")
 printf 'Agenda item.\n\n[Agenda packet (PDF)](packet.pdf)\n' > "$meeting_dir/agenda.md"
@@ -70,9 +94,91 @@ test -f "$work_dir/meetings-agenda/meetings/2035-01-09-council/packet.pdf"
 printf '**Approved.** Meeting minutes.\n' > "$meeting_dir/minutes.md"
 "$hugo_bin" --panicOnWarning --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content" --destination "$work_dir/meetings-minutes"
 grep -q 'Meeting minutes.' "$work_dir/meetings-minutes/meetings/2035-01-09-council/index.html"
+mkdir -p "$work_dir/content/meetings/cancelled-record"
+printf '+++\ntitle = "Cancelled record"\nmeeting_start = "2035-03-01T10:00:00"\nmeeting_status = "Canceled"\n+++\n' > "$work_dir/content/meetings/cancelled-record/index.md"
+printf 'Previously published agenda.\n' > "$work_dir/content/meetings/cancelled-record/agenda.md"
+printf 'Previously published minutes.\n' > "$work_dir/content/meetings/cancelled-record/minutes.md"
+"$hugo_bin" --panicOnWarning --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content" --destination "$work_dir/meetings-cancelled"
+grep -q 'Previously published agenda.' "$work_dir/meetings-cancelled/meetings/cancelled-record/index.html"
+grep -q 'Previously published minutes.' "$work_dir/meetings-cancelled/meetings/cancelled-record/index.html"
+
+time_content="$work_dir/time-content"
+mkdir -p "$time_content/meetings" "$time_content/news"
+printf '+++\ntitle = "Meetings"\n+++\n' > "$time_content/meetings/_index.md"
+printf '+++\ntitle = "Before spring"\nmeeting_start = "2027-03-14T01:59:00"\n+++\n' > "$time_content/meetings/before-spring.md"
+printf '+++\ntitle = "After spring"\nmeeting_start = "2027-03-14T03:00:00"\n+++\n' > "$time_content/meetings/after-spring.md"
+printf '+++\ntitle = "Before fall"\nmeeting_start = "2027-11-07T01:30:00-05:00"\n+++\n' > "$time_content/meetings/before-fall.md"
+printf '+++\ntitle = "After fall"\nmeeting_start = "2027-11-07T01:30:00-06:00"\n+++\n' > "$time_content/meetings/after-fall.md"
+printf '+++\ntitle = "New year"\nmeeting_start = "2028-01-01T04:30:00Z"\n+++\n' > "$time_content/meetings/new-year.md"
+printf '+++\ntitle = "New year news"\ndate = 2025-01-01T05:30:00Z\n+++\n' > "$time_content/news/new-year.md"
+for host_zone in UTC America/Los_Angeles; do
+	output="$work_dir/time-$host_zone"
+	TZ="$host_zone" "$hugo_bin" --panicOnWarning --noBuildLock --clock 2025-01-01T05:30:00Z --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$time_content" --destination "$output"
+	grep -q '2027-03-14T01:59:00-06:00.*1:59 AM CST' "$output/meetings/before-spring/index.html"
+	grep -q '2027-03-14T03:00:00-05:00.*3:00 AM CDT' "$output/meetings/after-spring/index.html"
+	grep -q '2027-11-07T01:30:00-05:00.*1:30 AM CDT' "$output/meetings/before-fall/index.html"
+	grep -q '2027-11-07T01:30:00-06:00.*1:30 AM CST' "$output/meetings/after-fall/index.html"
+	grep -q '2027-12-31T22:30:00-06:00.*December 31, 2027 at 10:30 PM CST' "$output/meetings/new-year/index.html"
+	grep -q '<h3>2027</h3>' "$output/meetings/index.html"
+	grep -q '<time datetime="2024-12-31">December 31, 2024</time>' "$output/news/new-year/index.html"
+	grep -q '<time datetime="2024-12-31">December 31, 2024</time>' "$output/index.html"
+	grep -q '&copy; 2024 Example City' "$output/index.html"
+done
+TZ=UTC HUGO_TIMEZONE=America/Denver "$hugo_bin" --panicOnWarning --noBuildLock --clock 2025-01-01T05:30:00Z --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$time_content" --destination "$work_dir/time-denver"
+grep -q '2027-03-14T01:59:00-07:00.*1:59 AM MST' "$work_dir/time-denver/meetings/before-spring/index.html"
+grep -q '2027-03-14T03:00:00-06:00.*3:00 AM MDT' "$work_dir/time-denver/meetings/after-spring/index.html"
+grep -q '2027-11-07T00:30:00-06:00.*12:30 AM MDT' "$work_dir/time-denver/meetings/before-fall/index.html"
+TZ=America/Los_Angeles HUGO_TIMEZONE=UTC "$hugo_bin" --panicOnWarning --noBuildLock --clock 2025-01-01T05:30:00Z --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$time_content" --destination "$work_dir/time-utc"
+grep -q '2027-03-14T01:59:00Z.*1:59 AM UTC' "$work_dir/time-utc/meetings/before-spring/index.html"
+grep -q '<time datetime="2025-01-01">January 1, 2025</time>' "$work_dir/time-utc/news/new-year/index.html"
+grep -q '&copy; 2025 Example City' "$work_dir/time-utc/index.html"
+
+printf '+++\ntitle = "Nonexistent"\nmeeting_start = "2027-03-14T02:30:00"\n+++\n' > "$time_content/meetings/invalid.md"
+if TZ=UTC "$hugo_bin" --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$time_content" --destination "$work_dir/time-invalid" > "$work_dir/time-error" 2>&1; then
+	printf 'Nonexistent local meeting time unexpectedly built.\n' >&2
+	exit 1
+fi
+grep -q 'does not exist in the configured timeZone' "$work_dir/time-error"
+printf '+++\ntitle = "Ambiguous"\nmeeting_start = "2027-11-07T01:30:00"\n+++\n' > "$time_content/meetings/invalid.md"
+if TZ=UTC "$hugo_bin" --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$time_content" --destination "$work_dir/time-ambiguous" > "$work_dir/time-error" 2>&1; then
+	printf 'Ambiguous local meeting time unexpectedly built.\n' >&2
+	exit 1
+fi
+grep -q 'specify an explicit UTC offset' "$work_dir/time-error"
+printf '+++\ntitle = "Unsupported local format"\nmeeting_start = "2027-11-07T01:30:00.000"\n+++\n' > "$time_content/meetings/invalid.md"
+if TZ=UTC "$hugo_bin" --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$time_content" --destination "$work_dir/time-format" > "$work_dir/time-error" 2>&1; then
+	printf 'Unsupported local meeting time unexpectedly built.\n' >&2
+	exit 1
+fi
+grep -q 'must use YYYY-MM-DDTHH:MM:SS' "$work_dir/time-error"
 
 "$hugo_bin" --panicOnWarning --noBuildLock --source "$theme_dir/exampleSite" --themesDir "$theme_parent" --theme "$theme_name" --destination "$work_dir/example"
+grep -q '<div class="service-grid"><a href="/adahlen-civic/meetings/"' "$work_dir/example/index.html"
+grep -q '<a href="/adahlen-civic/news/"><span class="service-number">02</span>' "$work_dir/example/index.html"
+grep -q 'href="/adahlen-civic/legislation/"' "$work_dir/example/index.html"
+grep -q 'href="/adahlen-civic/contact/"' "$work_dir/example/index.html"
+grep -q '/adahlen-civic/img/wabasha-main-street.jpg' "$work_dir/example/index.html"
+grep -q 'clerk@example.org' "$work_dir/example/contact/index.html"
+grep -q 'not adopted ordinances' "$work_dir/example/legislation/index.html"
+grep -q 'alt="Aerial view of a small downtown surrounded by greenery in Lanesboro, Minnesota"' "$work_dir/example/community/index.html"
+test -f "$work_dir/example/img/wabasha-main-street.jpg"
+test -f "$work_dir/example/img/lanesboro-aerial.jpg"
+test -f "$work_dir/example/img/wabasha-benches.jpg"
 grep -q 'href="/adahlen-civic/meetings/2027-01-12-council/"' "$work_dir/example/meetings/index.html"
 grep -q 'Call to order' "$work_dir/example/meetings/2027-01-12-council/index.html"
+grep -q 'July 13, 2027 at 6:00 PM CDT' "$work_dir/example/meetings/2027-07-13-council/index.html"
 grep -q 'Approved December 8, 2026' "$work_dir/example/meetings/2026-11-10-council/index.html"
+example_order=$(sed -n 's/.*<section class="meeting-year" aria-label="[^"]*">/YEAR/p; s/.*<div><h4><a href="[^"]*">\([^<]*\)<\/a>.*/\1/p' "$work_dir/example/meetings/index.html")
+example_expected=$(printf 'YEAR\nJanuary special council meeting\nJanuary council meeting\nJuly council meeting\nYEAR\nNovember council meeting\nDecember council meeting\nDecember special council meeting')
+if [ "$example_order" != "$example_expected" ]; then
+	printf 'Unexpected example meeting order:\n%s\n' "$example_order" >&2
+	exit 1
+fi
+grep -q '<strong>Meeting type:</strong> Special' "$work_dir/example/meetings/2026-12-15-special/index.html"
+grep -q '<strong>Purpose:</strong> Consider the community garden site plan.' "$work_dir/example/meetings/2026-12-15-special/index.html"
+grep -q 'Consider the community garden site plan' "$work_dir/example/meetings/2026-12-15-special/index.html"
+grep -q '<strong>Status:</strong> Cancelled' "$work_dir/example/meetings/2027-01-05-special/index.html"
+grep -q 'No agenda is available.' "$work_dir/example/meetings/2027-01-05-special/index.html"
+grep -q 'No minutes are available.' "$work_dir/example/meetings/2027-01-05-special/index.html"
+grep -q 'January special council meeting</a></h4><span>Cancelled</span>' "$work_dir/example/meetings/index.html"
 printf 'Civic smoke test passed.\n'

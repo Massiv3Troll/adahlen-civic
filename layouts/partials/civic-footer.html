@@ -7,5 +7,5 @@
     </div>
     <nav aria-label="Footer navigation"><ul>{{ range site.Menus.main.ByWeight }}<li><a href="{{ .URL | relURL }}">{{ .Name }}</a></li>{{ end }}</ul></nav>
   </div>
-  <div class="container footer-bottom">&copy; {{ now.Year }} {{ site.Title }}</div>
+  <div class="container footer-bottom">&copy; {{ (partial "civic-local-time.html" now).Year }} {{ site.Title }}</div>
 </footer>
