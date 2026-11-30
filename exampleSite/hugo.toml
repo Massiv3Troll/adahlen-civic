@@ -4,7 +4,7 @@ locale = "en-us"
 timeZone = "America/Chicago"
 
 [params]
-palette = "federal"
+palette = "classic"
 description = "A fictional example of the Civic theme."
 hero_eyebrow = "A fictional Minnesota community"
 hero_title = "Example City"
