@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-{{ if not (in (slice "classic" "federal" "minimal" "teal" "forest" "transit" "heritage" "nord" "coastal" "desert" "health" "ember" "tangerine") $palette) }}{{ $palette = "classic" }}{{ end }}
+{{ $palette := site.Params.palette | default "classic" }}{{ if not (in (slice "classic" "federal" "minimal" "teal" "forest" "transit" "heritage" "nord" "coastal" "desert" "health" "ember" "tangerine") $palette) }}{{ $palette = "classic" }}{{ end }}
 <html lang="{{ site.Language.Lang }}" data-palette="{{ $palette }}">
 <head>
   <meta charset="utf-8">

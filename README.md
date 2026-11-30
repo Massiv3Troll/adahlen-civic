@@ -94,6 +94,8 @@ Choose a site-wide palette with `[params] palette` in `hugo.toml`:
 - `coastal` uses deep ocean, harbor blue, and coral.
 - `desert` pairs indigo with canyon rust and ochre.
 - `health` uses plum, medical teal, and warm amber.
+- `tangerine` uses bright orange on warm cream with deep brown links.
+- `ember` uses burnt orange on warm cream with dark brown links.
 
 Each palette supports light, dark, and system appearance. Visitors can choose an appearance with the existing selector; without JavaScript, the system preference is used automatically. Some link shades are darker or lighter than the source palette to maintain contrast. Accent rules are decorative, not status indicators; colors must not be used alone to communicate status. These are Civic palettes inspired by public design guidance, not the complete USWDS or GOV.UK design systems, and selecting one does not by itself establish accessibility or legal compliance.
 

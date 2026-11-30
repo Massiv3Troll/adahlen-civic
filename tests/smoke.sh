@@ -267,7 +267,7 @@ if grep -q 'color:red\|accent-dark:' "$work_dir/palette-minimal/index.html"; the
 fi
 HUGO_PARAMS_PALETTE=unknown "$hugo_bin" --panicOnWarning --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content" --destination "$work_dir/palette-fallback"
 grep -q 'data-palette="classic"' "$work_dir/palette-fallback/index.html"
-for palette in federal minimal teal forest transit heritage nord coastal desert health; do
+for palette in federal minimal teal forest transit heritage nord coastal desert health ember tangerine; do
 	HUGO_PARAMS_PALETTE="$palette" "$hugo_bin" --quiet --panicOnWarning --noBuildLock --source "$fixture" --themesDir "$theme_parent" --theme "$theme_name" --contentDir "$work_dir/content" --destination "$work_dir/palette-$palette"
 	grep -q "data-palette=\"$palette\"" "$work_dir/palette-$palette/index.html"
 done
